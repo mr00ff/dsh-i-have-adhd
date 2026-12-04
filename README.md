@@ -74,6 +74,17 @@ dsh plugin --profile bots remove dsh-i-have-adhd
 - **子代理**：section 宿主级注册；always-on 时子代理也会拿到规则。会话内临时开启按 session 隔离，不向子代理传播。
 - **默认关闭**：没有 flag、没有 `/i-have-adhd` 时，本插件对提示词零影响。
 
+## 兼容性与验证
+
+验证过的 dsh 版本：**0.2.2-rc.5**。更低版本未测试；宿主升级后建议重跑 `npm test`，并在目标 profile 重新安装验证。
+
+| profile | 安装 | 配置可见 | 启动 / 运行 |
+| --- | --- | --- | --- |
+| `bots` | 通过 | `dump-config` 可见 `id: i-have-adhd` | 通过；headless 注入实测（always-on、`/i-have-adhd`、`stop adhd mode`） |
+| `web` | 通过 | `dump-config` 可见 `id: i-have-adhd` | 通过；短启动至打印 `dsh web: http://...`（未重启现有实例） |
+
+本地校验：`npm test` 23/23 通过；`npm run verify`、`version:check`、`sync:check` 均通过。
+
 ## 开发
 
 ```sh
