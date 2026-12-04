@@ -9,24 +9,26 @@
 - 一套不破坏提示词缓存的会话级开关。
 
 ## 安装
+示例统一使用 `web` profile；本插件在 `bots` profile 同样验证过（见「兼容性与验证」）。
+
 从 GitHub 安装：
 ```sh
-dsh plugin --profile bots add github:mr00ff/dsh-i-have-adhd
+dsh plugin --profile web add github:mr00ff/dsh-i-have-adhd
 ```
 
 本地开发目录安装：
 ```sh
-dsh plugin --profile bots add /home/qwe/code/dsh-plugin/dsh-i-have-adhd
+dsh plugin --profile web add /home/qwe/code/dsh-plugin/dsh-i-have-adhd
 ```
 
 安装后确认：
 ```sh
-dsh --profile bots --dump-config | grep -A2 i-have-adhd
+dsh --profile web --dump-config | grep -A2 i-have-adhd
 ```
 
 卸载：
 ```sh
-dsh plugin --profile bots remove dsh-i-have-adhd
+dsh plugin --profile web remove dsh-i-have-adhd
 ```
 
 > 暂未发布到 npm；通过 GitHub 仓库或本地目录安装。
