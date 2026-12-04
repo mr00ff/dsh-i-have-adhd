@@ -1,0 +1,49 @@
+{
+  "name": "dsh-i-have-adhd",
+  "version": "0.4.1",
+  "description": "DeepSeek Harness 插件：把 i-have-adhd 的 ADHD 输出规则集接成常驻 systemPrompt section 与会话级开关，零编译、零缓存破坏。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills/",
+    "vendor/",
+    "LICENSE",
+    "README.md",
+    "SYNC.md",
+    "CONTEXT.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "sync": "node scripts/sync-upstream.mjs",
+    "sync:check": "node scripts/sync-upstream.mjs --check",
+    "verify": "node scripts/verify.mjs",
+    "version:check": "node scripts/version-sync.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "yaml": "^2.4.2"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "adhd",
+    "output-style",
+    "i-have-adhd"
+  ]
+}

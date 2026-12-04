@@ -1,0 +1,86 @@
+name: sync-upstream
+
+on:
+  schedule:
+    # 每周一 02:23 UTC
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      # 只复制上游资产，绝不执行上游的 hooks/extensions/scripts。
+      # 上游不可达时此步失败，job 随之失败（不静默跳过）。
+      - name: 同步上游资产
+        run: node scripts/sync-upstream.mjs --pr-body "$RUNNER_TEMP/pr-body.md"
+
+      - name: 判断是否有变更
+        id: changed
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 读取新 SHA 与分支名
+        if: steps.changed.outputs.changed == 'true'
+        id: sha
+        run: |
+          short=$(node -e "process.stdout.write(require('./vendor/i-have-adhd/UPSTREAM.json').commit.slice(0,12))")
+          echo "short=$short" >> "$GITHUB_OUTPUT"
+          echo "branch=sync/upstream-$short" >> "$GITHUB_OUTPUT"
+
+      - name: 校验
+        if: steps.changed.outputs.changed == 'true'
+        run: npm run verify && npm test
+
+      - name: 检查是否已有同 SHA 的开放 PR
+        if: steps.changed.outputs.changed == 'true'
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          count=$(gh pr list --state open --head "${{ steps.sha.outputs.branch }}" --json number --jq 'length')
+          if [ "$count" != "0" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 创建分支并提交
+        if: steps.changed.outputs.changed == 'true' && steps.existing.outputs.exists == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${{ steps.sha.outputs.branch }}"
+          git add -A
+          git commit -m "chore: 同步上游 i-have-adhd 至 ${{ steps.sha.outputs.short }}"
+          git push --force-with-lease origin "HEAD:${{ steps.sha.outputs.branch }}"
+
+      - name: 开 PR
+        if: steps.changed.outputs.changed == 'true' && steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create upstream-sync --color 0e8a16 --description "上游同步" 2>/dev/null || true
+          gh pr create \
+            --title "chore: 同步上游 i-have-adhd 至 ${{ steps.sha.outputs.short }}" \
+            --body-file "$RUNNER_TEMP/pr-body.md" \
+            --label upstream-sync \
+            --base "${{ github.event.repository.default_branch }}" \
+            --head "${{ steps.sha.outputs.branch }}"
