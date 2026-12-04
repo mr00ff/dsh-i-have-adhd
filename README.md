@@ -33,6 +33,22 @@ dsh plugin --profile web remove dsh-i-have-adhd
 
 > 暂未发布到 npm；通过 GitHub 仓库或本地目录安装。
 
+### DSH 原生安装（不装插件）
+
+DSH 原生读取 Agent Skills，只要一份 `SKILL.md` 就能用（不装插件就没有常驻注入）：
+
+```sh
+mkdir -p ~/.dsh/skills/i-have-adhd
+cp <本仓库>/vendor/i-have-adhd/SKILL.md ~/.dsh/skills/i-have-adhd/SKILL.md
+```
+
+重启 DSH 后生效。两点注意：
+
+- 上游 `SKILL.md` 带 `disable-model-invocation: true`，DSH 会尊重它：技能对用户可调用（`/i-have-adhd`），但不会进入模型可自动调用的技能目录。删掉该行才会让模型主动看到它（会偏离上游语义，一般不建议）。
+- 原生安装没有 always-on：上游的常驻开关挂在 Claude Code 的 `SessionStart` hook 上，DSH 没有对应钩子。需要常驻注入与会话级开关请用本插件。
+
+实测（dsh 0.2.2-rc.5）：`~/.dsh/skills/i-have-adhd/SKILL.md` 会被 DSH 的 user-dsh 技能根发现；保留 `disable-model-invocation` 行时模型技能目录中没有它，去掉该行后目录中出现 `i-have-adhd`。
+
 ## 使用
 
 默认关闭，与上游一致。
